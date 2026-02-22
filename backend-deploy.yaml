@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: 3tier-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: node:14
+        command: ["sh","-c"]
+        args:
+          - npm install express mysql &&
+            echo "
+            const express=require('express');
+            const mysql=require('mysql');
+            const app=express();
+            const db=mysql.createConnection({
+              host:'mysql-svc',
+              user:'root',
+              password:'root',
+              database:'testdb'
+            });
+            app.get('/',(req,res)=>res.send('Backend Connected'));
+            app.listen(3000);
+            " > app.js &&
+            node app.js
+        ports:
+        - containerPort: 3000
